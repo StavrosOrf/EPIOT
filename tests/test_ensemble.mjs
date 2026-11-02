@@ -83,7 +83,7 @@ test("requests carry the draw count only when there is more than one", async () 
     bodies.push(body);
     return { ok: true, json: async () => ({ y: [], up_flex: [], down_flex: [], past_steps: 0 }) };
   };
-  const { get_LoadProfiles } = new Function("fetch", "calendarDate", `${source};return {get_LoadProfiles};`)(fetch, () => "2026-10-15");
+  const { get_LoadProfiles } = new Function("apiFetch", "calendarDate", `${source};return {get_LoadProfiles};`)(fetch, () => "2026-10-15");
   const polygon = { geometry: { type: "Polygon", coordinates: [] } };
   await get_LoadProfiles([polygon], ["A"], "2026-10-15", { sessionSource: "simple", ensemble: 1 });
   await get_LoadProfiles([polygon], ["A"], "2026-10-15", { sessionSource: "simple", ensemble: 10 });

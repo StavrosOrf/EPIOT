@@ -30,6 +30,7 @@ where possible).
 | `FLASK_REFLEX_BACKGROUND_TIMEOUT` | `1800` | Seconds the background queue waits for one batch of ReFlex runs; finished runs are kept |
 | `FLASK_REFLEX_BATCH_SESSIONS`, `FLASK_REFLEX_V2G_BATCH_SESSIONS` | `300`, `10` | Connections per ReFlex run, one-way and V2G |
 | `FLASK_REFLEX_PARALLEL_RUNS` | `4` | ReFlex runs at once; the instance is shared with WP10 and runs only a few at a time |
+| `FLASK_SECRET_KEY` | random, kept in `instance/secret_key` | Signs the API tokens of the page ({ref}`rest-api:access`). Every worker must share it; the file is created on first start with mode `600`. Changing it makes open pages renew their token |
 | `EPIOT_DEBUG` | `1` for `python app.py`, `0` under a WSGI server | Werkzeug debugger and reloader; `0` also enables `ProxyFix` |
 
 ## Deployment
@@ -47,8 +48,13 @@ gunicorn -w 4 --threads 4 --timeout 300 -b 127.0.0.1:5000 app:app
 Requests never wait on the ReFlex service: each worker process optimises new connections through
 ReFlex in a background thread (see {doc}`charging-strategies`). The in-process caches are lock-protected.
 
+- **API access.** The JSON endpoints answer only the page the application serves and requests from
+  the server itself; anything else gets `403` ({ref}`rest-api:access`). The reverse proxy must pass the
+  client address in `X-Forwarded-For` (`proxy_add_x_forwarded_for` in nginx) and must not be
+  bypassed: port 5000 stays bound to `127.0.0.1`. Run scripts that use the API on the server.
 - **Health check.** `GET /healthz` answers `{"status": "ok"}` when the database responds and
-  SpatiaLite is loaded, and `503` otherwise; use it for the proxy's health check.
+  SpatiaLite is loaded, and `503` otherwise; use it for a health check on the server itself, since
+  other clients get `403`.
 - **Request size.** The browser sends area selections with `POST`. Scripts that pass thousands of IDs
   in a `GET` query string need `--limit-request-line 18190` or higher.
 - **Database.** The database is the single file `instance/default.sqlite`; back it up with the

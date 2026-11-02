@@ -7,6 +7,8 @@
 // (OpenStreetMap) for the other covered areas, so a result never lands on an
 // empty map.
 
+import { apiFetch } from "./api.js";
+
 const PDOK_URL = "https://api.pdok.nl/bzk/locatieserver/search/v3_1/suggest";
 const PHOTON_URL = "https://photon.komoot.io/api/";
 const MIN_CHARS = 2;
@@ -145,7 +147,7 @@ export function initLocationSearch(map, { onError } = {}) {
 
   // Cities with imported charger data; replaced by live counts when they load
   let cities = FALLBACK_CITIES.map(cityPlace);
-  fetch("/stations/coverage")
+  apiFetch("/stations/coverage")
     .then((response) => (response.ok ? response.json() : Promise.reject(response.status)))
     .then((data) => {
       if (data.regions?.length) cities = data.regions.map(cityPlace);

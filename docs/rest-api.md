@@ -1,7 +1,25 @@
 # REST API
 
-The web interface uses nothing but the endpoints on this page, so everything it does can be
-scripted. Examples assume the development server at `http://127.0.0.1:5000`.
+The web interface uses nothing but the endpoints on this page. They are internal to it: other
+clients can call them only from the server itself ({ref}`rest-api:access`). Examples therefore run
+on the server, against the application at `http://127.0.0.1:5000`.
+
+## Access
+
+Each page load carries a signed API token, valid for 24 hours, that the browser modules send in the
+`X-EPIOT-Token` header (`backend/api_guard.py`, `static/scripts/api.js`). The endpoints below answer
+`403` to a request that
+
+- comes from another machine without a valid token, for example `curl` or a script, or
+- a browser marks as cross-site (`Sec-Fetch-Site`), that is, another website's JavaScript.
+
+Requests from the server itself (`127.0.0.1` or `::1`) skip both checks. Behind the reverse proxy the
+client address is the proxy's last `X-Forwarded-For` hop, which a client cannot forge. A page left open
+for more than a day renews its token automatically; the `403` then carries `X-EPIOT-Token-Expired: 1`.
+
+This keeps other websites and casual scripts out, but it is not authentication: a program that loads
+the page as a browser does can read the token. Put the site behind a login when the data must stay
+private.
 
 ## Conventions
 
@@ -12,11 +30,12 @@ scripted. Examples assume the development server at `http://127.0.0.1:5000`.
 | IDs | Integer charging-point and transformer IDs; large IDs (above 10¹²) stay below 2⁵³ |
 | Dates | `YYYY-MM-DD`, interpreted as local calendar days of the scenario time zone |
 | Units | Power in kW, energy in kWh, steps of 10 minutes |
-| Authentication | None. Put the application behind your own proxy or VPN. |
+| Authentication | None; the endpoints only answer the web interface and the server itself ({ref}`rest-api:access`) |
 
 | Status | Meaning |
 |---|---|
 | `400` | Invalid input: unknown strategy, source or demand level, malformed date, seed or IDs. Body: `{"error": "..."}` |
+| `403` | Not from the web interface or the server itself ({ref}`rest-api:access`). Body: `{"error": "..."}` |
 | `422` | Valid input that cannot be computed: no carbon data for minimum carbon, or a request over the size limit |
 | `503` | A session source, the day-ahead prices or the health check is unavailable, for example a stale CPFT library |
 
@@ -107,11 +126,11 @@ selections or results.
 ### /healthz
 
 `{"status": "ok", "spatialite": "5.1.0"}` when the database answers and SpatiaLite is loaded, and
-`503` otherwise.
+`503` otherwise. Only the server itself may ask; other clients get `403`.
 
 ## End-to-end example
 
-Select an area, compare three strategies, and read the weekly KPIs:
+Select an area, compare three strategies, and read the weekly KPIs (run on the server):
 
 ```python
 import requests

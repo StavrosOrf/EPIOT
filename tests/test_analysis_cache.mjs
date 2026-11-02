@@ -10,7 +10,7 @@ const code = read("data_fetch.js").replace(/^import .*\n/gm, "").replace(/^expor
 const calendarDate = date => `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,"0")}-${String(date.getDate()).padStart(2,"0")}`;
 const polygon = { geometry: { type:"Polygon", coordinates:[[[4,52],[5,52],[5,53],[4,52]]] } };
 const dates = [new Date(2025,9,13), new Date(2025,9,14)];
-const instantiate = fetch => new Function("fetch", "calendarDate", code+";return {get_LoadProfiles,get_KPIs,get_EnvironmentKPIs};")(fetch, calendarDate);
+const instantiate = fetch => new Function("apiFetch", "calendarDate", code+";return {get_LoadProfiles,get_KPIs,get_EnvironmentKPIs};")(fetch, calendarDate);
 
 function fixture() {
   const calls = [], revision = { infrastructure:"i1", analysis:"a1" };

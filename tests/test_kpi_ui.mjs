@@ -70,7 +70,7 @@ test("pickers show the weekday, so weekends are visible in the field", () => {
 
 function requester(fetch) {
   const code = read("data_fetch.js").replace(/^import .*\n/gm, "").replace(/^export /gm, "");
-  return new Function("fetch", "calendarDate", code+";return get_KPIs;")(fetch, calendarDate);
+  return new Function("apiFetch", "calendarDate", code+";return get_KPIs;")(fetch, calendarDate);
 }
 
 test("KPI requests use JSON point IDs, local dates and the selected source", async () => {

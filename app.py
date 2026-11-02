@@ -7,7 +7,7 @@ import mimetypes
 import os
 import threading
 
-from flask import Flask, render_template, jsonify, request, url_for, send_from_directory
+from flask import Flask, make_response, render_template, jsonify, request, url_for, send_from_directory
 from flask_alembic import Alembic
 from flask_sqlalchemy_lite import SQLAlchemy
 from sqlalchemy import text
@@ -34,6 +34,7 @@ if not DEBUG:
 from sqlalchemy import event
 from geoalchemy2 import load_spatialite
 from backend.api_errors import register_json_errors
+from backend.api_guard import protect_api
 from backend.models import Model
 from backend.spatialite import configure_spatialite
 from backend.views import station_data
@@ -106,7 +107,10 @@ if not DEBUG:
     # Use ProxyFix only in production when behind a proxy
     app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1, x_proto=1, x_host=1, x_prefix=1)
 
-register_json_errors(app, {"station_data", "features_data", "kpi"})
+API_BLUEPRINTS = {"station_data", "features_data", "kpi"}
+register_json_errors(app, API_BLUEPRINTS)
+# The API answers only the page this app serves, and anything on this machine
+api_token = protect_api(app, API_BLUEPRINTS, {"healthz", "get_marker_icon"})
 
 
 @app.route("/healthz")
@@ -133,7 +137,10 @@ def serve_static(filename):
 @app.route("/")
 def index():
     """This is the main endpoint for the web application. It renders the index.html file."""
-    return render_template("index.html")
+    response = make_response(render_template("index.html", api_token=api_token()))
+    # A cached page would carry an expired API token
+    response.headers["Cache-Control"] = "no-store"
+    return response
 
 
 @app.route("/favicon.ico")

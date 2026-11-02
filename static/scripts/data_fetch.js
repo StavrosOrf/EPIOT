@@ -1,3 +1,4 @@
+import { apiFetch } from "./api.js";
 import { calendarDate } from "./date_selection.js";
 
 // Bounded, page-local caches also share in-flight requests. Failed requests are
@@ -8,7 +9,7 @@ const environments = new Map();
 let versionRequest = null;
 
 async function jsonFetch(url, body) {
-  const response = await fetch(url, body === undefined ? { cache: "no-store" } : {
+  const response = await apiFetch(url, body === undefined ? { cache: "no-store" } : {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
   });
   const data = await response.json();

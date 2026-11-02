@@ -46,6 +46,7 @@ dashboard is opened.
 | Module | Role |
 |---|---|
 | `views.py`, `features.py`, `kpi/user.py`, `request_args.py` | Endpoints and request validation |
+| `api_guard.py`, `api_errors.py` | API access for the page and the server only ({ref}`rest-api:access`); one error shape |
 | `session_sources.py` | `SessionSourceService`: Simple, Spatial and CPFT, single days and ranges |
 | `scenario_world.py`, `scenario_sampling.py`, `random_streams.py` | The synthetic world, priors and counter-based randomness |
 | `spatial_profiles.py` | Neighbourhood atlas and the four spatial profiles |
@@ -68,7 +69,7 @@ The page is plain JavaScript modules on Leaflet, Plotly, SheetJS and flatpickr, 
 | `script.js` | Map, drawing and page wiring |
 | `areas.js`, `group_actions.js`, `area_settings.js` | Area cards, edits and per-area settings |
 | `analysis.js`, `tabs.js`, `app_state.js` | The analysis run, tabs and the shared state |
-| `data_fetch.js` | Requests with bounded caches, shared in-flight promises and revision checks |
+| `api.js`, `data_fetch.js` | API requests with the page's token; bounded caches, shared in-flight promises and revision checks |
 | `plotter.js`, `environment_summary.js`, `calendar_note.js` | Charts, environment table and day-effect notes |
 | `loaders.js`, `map_density.js`, `charger_sites.js`, `location_search.js` | Map data, overview bubbles, site markers and search |
 | `utils.js`, `date_selection.js`, `panel_header.js`, `landing.js` | Excel export, dates, header behaviour and the welcome dialog |

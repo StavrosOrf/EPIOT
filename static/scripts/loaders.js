@@ -1,3 +1,4 @@
+import { apiFetch } from "./api.js";
 import { createSiteLayer } from "./charger_sites.js";
 import { createDensityLoader } from "./map_density.js";
 
@@ -5,7 +6,7 @@ let lastRequested = null; // the polygon of the most recent request, forgotten a
 let requestedPolygons = []; // Array to store previously requested polygons as GeoJSON Features
 
 
-const response = await fetch("/marker_icon");
+const response = await apiFetch("/marker_icon");
 const data = await response.json();
 // Extract the icon URLs
 const chargerIconUrl = data.charge_icon;
@@ -120,7 +121,7 @@ export function bubbleIcon(count, fastShare = 0) {
 }
 
 export const fetchDensity = createDensityLoader({
-  marker: (...args) => L.marker(...args), icon: bubbleIcon, detailZoom: DETAIL_ZOOM,
+  fetch: apiFetch, marker: (...args) => L.marker(...args), icon: bubbleIcon, detailZoom: DETAIL_ZOOM,
 });
 
 // One site controller per charger layer: groups points by location and fans
@@ -146,7 +147,7 @@ async function fetchChargingStations(
   // Fetch the charging stations using the backend API
   const requested = lastRequested;
   try {
-    const response = await fetch("/stations/within", {
+    const response = await apiFetch("/stations/within", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(queryBody),
@@ -188,7 +189,7 @@ async function fetchTransformers(map, transformerLayer, vizualizeTransformers) {
   });
 
   try {
-    const response = await fetch("/features/transformers/within", {
+    const response = await apiFetch("/features/transformers/within", {
       method: "POST",
       body: JSON.stringify({
         type: "Polygon",
