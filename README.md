@@ -3,7 +3,7 @@
 </p>
 
 <h1 align="center">EPIOT</h1>
-<p align="center"><strong>Electromobility Prediction Tool</strong><br>
+<p align="center"><strong>Electromobility Prediction Interactive Open-source Tool</strong><br>
 Quantify EV charging load and flexibility for any area on the map.</p>
 
 <p align="center">

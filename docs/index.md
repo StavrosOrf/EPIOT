@@ -1,7 +1,7 @@
 ---
 myst:
   html_meta:
-    description: "EPIOT, the Electromobility Prediction Tool of DRIVE2X: EV charging load, flexibility and KPIs for any area on the map."
+    description: "EPIOT, the Electromobility Prediction Interactive Open-source Tool of DRIVE2X, estimates EV charging load, flexibility and KPIs for any area on the map."
 ---
 
 # EPIOT
@@ -12,7 +12,7 @@ myst:
   <a href="https://european-union.europa.eu/" title="European Union"><img src="_static/logos/eu.png" alt="Co-funded by the European Union"></a>
   <a href="https://www.ukri.org/" title="UK Research and Innovation"><img src="_static/logos/ukri.png" alt="UK Research and Innovation"></a>
 </div>
-<p class="epiot-eyebrow">Electromobility Prediction Tool · <a href="https://drive2x.eu/">DRIVE2X</a> Work Package 5</p>
+<p class="epiot-eyebrow">Electromobility Prediction Interactive Open-source Tool from <a href="https://drive2x.eu/">DRIVE2X</a> Work Package 5</p>
 <p class="epiot-lead">
   Quantify electric-vehicle charging load and flexibility for any area on the map. Draw up to
   three areas, choose a day, a charging strategy and a session source, and compare load profiles,
